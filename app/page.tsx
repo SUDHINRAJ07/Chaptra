@@ -1,9 +1,9 @@
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, BookOpen, BookOpenText,
+  ArrowRight, ArrowUpRight, BookOpen, BookOpenText,
   Check, ChevronsRight, CircleCheck, Columns2, FileText, Fingerprint,
   Heading, Layers3, ListTree, Monitor, ScanLine, Settings2,
 } from "lucide-react";
-import { BookHero } from "@/components/book-hero";
+import { EditorialHero } from "@/components/editorial-hero";
 import { BookPreview } from "@/components/book-preview";
 import { Comparison } from "@/components/comparison";
 import { Outputs } from "@/components/outputs";
@@ -27,18 +27,7 @@ export default function Page() {
     <div id="top" />
     <Header />
     <main id="main">
-      <section className="hero shell" aria-labelledby="hero-heading">
-        <div className="hero-copy">
-          <SectionLabel>Automated Typesetting &amp; Publishing Engine</SectionLabel>
-          <h1 id="hero-heading">Turn raw manuscripts into beautifully <em>published books.</em></h1>
-          <p>Automate professional typesetting, book structure, layout design, and multi-format publishing — all from one intelligent studio.</p>
-          <div className="hero-actions">
-            <MagneticLink href="#studio-preview">Try the book preview <ArrowUpRight size={19} /></MagneticLink>
-            <a className="button button-outline" href="#how-it-works">See how it works <ArrowDown size={16} /></a>
-          </div>
-        </div>
-        <BookHero />
-      </section>
+      <EditorialHero />
 
       <div className="shell">
         <div className="format-rail">

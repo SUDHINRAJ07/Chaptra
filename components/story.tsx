@@ -66,11 +66,11 @@ export function Story() {
       if (!active || !container.current || !pinned.current) return;
       const media = gsap.matchMedia();
       revert = () => media.revert();
-      media.add("(min-width: 900px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)", () => {
+      media.add("(min-width: 900px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)", () => {
         const trigger = ScrollTrigger.create({
           trigger: container.current,
           pin: pinned.current,
-          start: "top 96px",
+          start: "top 26px",
           end: "+=840",
           anticipatePin: 1,
           onUpdate: ({ progress }) => setStage(Math.min(stages.length - 1, Math.floor(progress * stages.length))),

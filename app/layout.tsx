@@ -3,6 +3,7 @@ import "@fontsource-variable/inter/wght.css";
 import "@fontsource-variable/playfair-display/wght.css";
 import "@fontsource-variable/playfair-display/wght-italic.css";
 import "./globals.css";
+import "./editorial.css";
 
 export const metadata: Metadata = {
   title: "BOOK Creation Studio | Automated Typesetting & Publishing",

@@ -121,7 +121,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, [tabindex]:focus-vi
 .story-step:hover, .story-step[aria-pressed="true"] { color: var(--accent-text); background: var(--selected); }
 .story-step[aria-pressed="true"] { border-color: var(--gold); }
 .story-step:focus-visible { outline-offset: -3px; }
-.story-grid { display: grid; grid-template-columns: 0.73fr 1fr; min-height: 375px; }
+.story-grid { display: grid; grid-template-columns: 0.73fr 1fr; min-height: 520px; }
 .story-description { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: clamp(28px, 4.4vw, 65px); }
 .story-description h3 { font-size: clamp(25px, 3vw, 43px); font-weight: 685; line-height: 1.03; letter-spacing: -.06em; }
 .story-description p { color: var(--muted); font-size: 14px; line-height: 1.65; margin-block: 13px 17px; min-height: 68px; }
@@ -130,16 +130,17 @@ button:focus-visible, a:focus-visible, select:focus-visible, [tabindex]:focus-vi
 .story-next:hover { text-decoration: underline; }
 .story-stage { min-width: 0; display: grid; place-items: center; overflow: hidden; padding: 26px; }
 .story-frame { width: min(100%, 440px); }
-.story-frame-2 { width: min(100%, 500px); }
-.story-frame-3 { width: min(100%, 268px); }
-.raw-sheet { font-family: var(--mono); color: var(--muted); font-size: 11px; line-height: 1.65; }
-.raw-file { display: flex; align-items: center; gap: 7px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--line); font-size: 10px; color: var(--muted); overflow-wrap: anywhere; }
+.story-frame-0, .story-frame-1 { width: min(100%, 470px); }
+.story-frame-2 { width: min(100%, 560px); }
+.story-frame-3 { width: min(100%, 310px); }
+.raw-sheet { font-family: var(--mono); color: var(--muted); font-size: 13px; line-height: 1.65; }
+.raw-file { display: flex; align-items: center; gap: 7px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--line); font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
 .raw-sheet p { margin-top: 12px; }
-.story-doc { min-height: 280px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 19px 22px; box-shadow: 0 13px 30px #60361817; }
+.story-doc { min-height: 440px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 28px clamp(16px, 2.7vw, 36px); box-shadow: 0 13px 30px #60361817; }
 .parsed-title { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--accent-text); background: var(--selected); border-left: 2px solid var(--gold); padding: 4px 7px; }
 .parsed-title span { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 700; margin-left: auto; }
 .story-spread { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--paper); border-radius: 6px; border: 1px solid var(--line); box-shadow: 0 12px 28px #57351f17; }
-.story-spread > div { padding: 29px 15px; min-height: 276px; }
+.story-spread > div { padding: 34px 15px; min-height: 324px; }
 .story-spread > div:first-child { text-align: center; background: linear-gradient(90deg, var(--paper) 92%, var(--paper-fold)); }
 .story-spread small { font-size: 8px; letter-spacing: .11em; color: var(--muted); }
 .story-spread h4, .story-typeset h4 { font: 600 21px/1.1 var(--editorial); margin: 16px 0 11px; }
@@ -149,7 +150,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, [tabindex]:focus-vi
 .story-spread hr { margin: 12px auto; width: 25px; color: #b48851; }
 .toc-entry { display: flex; gap: 4px; align-items: baseline; }
 .toc-entry i { flex: 1; min-width: 4px; border-bottom: 1px dotted #b39d84; }
-.story-typeset { background: var(--paper); padding: 22px 28px 20px; min-height: 275px; border-radius: 4px; box-shadow: 0 12px 28px #57351f22; text-align: center; }
+.story-typeset { background: var(--paper); padding: 30px 28px 24px; min-height: 380px; border-radius: 4px; box-shadow: 0 12px 28px #57351f22; text-align: center; }
 .story-typeset h4 { margin-top: 4px; }
 .story-typeset > span, .story-typeset > small { font: 12px var(--editorial); color: var(--accent-text); }
 .story-typeset p { text-align: left; }
@@ -380,11 +381,11 @@ button:focus-visible, a:focus-visible, select:focus-visible, [tabindex]:focus-vi
   .story-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .story-step { flex-direction: column; gap: 3px; font-size: 8px; min-height: 54px; padding: 5px 1px; }
   .story-step svg { width: 15px; height: 15px; }
-  .story-grid { grid-template-columns: 1fr; }
+  .story-grid { grid-template-columns: 1fr; min-height: 0; }
   .story-description { padding: 19px; gap: 11px; }
   .story-description p { min-height: 0; margin-block: 8px 10px; }
   .story-stage { padding: 16px 11px; min-height: 299px; }
-  .story-doc { padding: 14px; min-height: 265px; font-size: 10px; }
+  .story-doc { padding: 20px 15px; min-height: 340px; font-size: 12px; }
   .story-spread > div { padding: 17px 7px; min-height: 252px; }
   .story-spread h4 { font-size: 16px; }
   .story-spread p { font-size: 11px; }
