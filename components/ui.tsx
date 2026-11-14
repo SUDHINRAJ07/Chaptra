@@ -1,19 +1,15 @@
 "use client";
 
-import { ArrowDownRight, ArrowUpRight, BookOpen, Menu, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { motion, useReducedMotion, useSpring } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { studioUrl } from "./config";
 
-const links = [
-  { href: "#top", title: "Home" },
-  { href: "#how-it-works", title: "How It Works" },
-  { href: "#features", title: "Features" },
-  { href: "#studio-preview", title: "Book Preview" },
-  { href: "#publishing-outputs", title: "Publishing Outputs" },
-  { href: "#technology", title: "Technology" },
-  { href: "#about", title: "About" },
+const navigation = [
+  { title: "Company", links: [{ href: "#top", title: "Home" }, { href: "#about", title: "About" }] },
+  { title: "Workflow", links: [{ href: "#how-it-works", title: "How It Works" }, { href: "#studio-preview", title: "Book Preview" }] },
+  { title: "Platform", links: [{ href: "#features", title: "Features" }, { href: "#technology", title: "Technology" }] },
 ];
 
 export function Brand() {
@@ -26,27 +22,43 @@ export function Brand() {
 }
 
 export function Header() {
-  const menu = useRef<HTMLDialogElement>(null);
-  const menuButton = useRef<HTMLButtonElement>(null);
-  return <header>
-    <div className="editorial-rail">
-      <a href="#top" aria-label="BOOK Creation Studio home"><BookOpen size={22} /></a>
-      <button ref={menuButton} type="button" aria-haspopup="dialog" aria-controls="site-nav" aria-label="Open menu" onClick={() => menu.current?.showModal()}>
-        <Menu size={22} /><span>Menu</span>
-      </button>
-      <a className="editorial-rail-demo" href={studioUrl || "#studio-preview"} aria-label="Try the demo"><span>Try the demo</span><ArrowUpRight size={16} /></a>
+  const nav = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const dismiss = (event: PointerEvent) => {
+      if (nav.current?.contains(event.target as Node)) return;
+      nav.current?.querySelector<HTMLDetailsElement>("details[open]")?.removeAttribute("open");
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, []);
+
+  return <header className="top-header">
+    <div className="top-header-inner shell">
+      <Brand />
+      <nav ref={nav} className="top-navigation" aria-label="Main navigation"
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          const group = event.currentTarget.querySelector<HTMLDetailsElement>("details[open]");
+          if (!group) return;
+          group.open = false;
+          group.querySelector("summary")?.focus();
+        }}
+        onClick={(event) => {
+          if ((event.target as Element).closest("a")) {
+            event.currentTarget.querySelector<HTMLDetailsElement>("details[open]")?.removeAttribute("open");
+          }
+        }}>
+        {navigation.map(({ title, links }) => <details key={title} name="top-navigation">
+          <summary>{title}<ChevronDown size={14} aria-hidden="true" /></summary>
+          <div className="top-navigation-links">
+            {links.map((link) => <a key={link.href} href={link.href}>{link.title}</a>)}
+          </div>
+        </details>)}
+        <a className="top-navigation-direct" href="#publishing-outputs">Outputs</a>
+      </nav>
+      <a className="top-header-demo" href={studioUrl || "#studio-preview"}>Try the demo <ArrowUpRight size={15} /></a>
     </div>
-    <dialog ref={menu} className="editorial-menu" id="site-nav" aria-label="Site menu"
-      onClose={() => menuButton.current?.focus({ preventScroll: true })}
-      onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-      <div className="editorial-menu-body">
-        <div className="editorial-menu-top"><Brand /><button type="button" aria-label="Close menu" onClick={() => menu.current?.close()}><X size={24} /></button></div>
-        <nav aria-label="Main navigation">
-          {links.map(({ href, title }, index) => <a href={href} key={href} onClick={() => menu.current?.close()}><span>{String(index + 1).padStart(2, "0")}</span>{title}<ArrowUpRight size={18} /></a>)}
-        </nav>
-        <a className="editorial-menu-demo" href={studioUrl || "#studio-preview"} onClick={() => menu.current?.close()}>Try the demo <ArrowUpRight size={18} /></a>
-      </div>
-    </dialog>
   </header>;
 }
 
@@ -109,15 +121,21 @@ export function Footer() {
 }
 
 function FooterArtwork() {
-  return <div className="footer-artwork" data-reveal
+  const [reveal, setReveal] = useState(false);
+  return <button type="button" className="footer-artwork" aria-label="Reveal the book artwork in STUDIO" aria-pressed={reveal}
+    onClick={() => setReveal((shown) => !shown)}
+    onBlur={() => setReveal(false)}
     onPointerMove={(event) => {
       if (event.pointerType !== "mouse") return;
       const rect = event.currentTarget.getBoundingClientRect();
       const position = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
       event.currentTarget.style.setProperty("--footer-reveal", `${position * 100}%`);
     }}
-    onPointerLeave={(event) => event.currentTarget.style.removeProperty("--footer-reveal")}>
+    onPointerLeave={(event) => {
+      event.currentTarget.style.removeProperty("--footer-reveal");
+      if (event.pointerType === "mouse") setReveal(false);
+    }}>
     <span className="footer-word-outline" aria-hidden="true">STUDIO</span>
     <span className="footer-word-image" aria-hidden="true">STUDIO</span>
-  </div>;
+  </button>;
 }

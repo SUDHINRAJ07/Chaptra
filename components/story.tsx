@@ -70,7 +70,7 @@ export function Story() {
         const trigger = ScrollTrigger.create({
           trigger: container.current,
           pin: pinned.current,
-          start: "top 26px",
+          start: () => `top ${(document.querySelector<HTMLElement>(".top-header")?.offsetHeight ?? 0) + 12}px`,
           end: "+=840",
           anticipatePin: 1,
           onUpdate: ({ progress }) => setStage(Math.min(stages.length - 1, Math.floor(progress * stages.length))),
