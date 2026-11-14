@@ -301,26 +301,39 @@ html { scroll-padding-top: calc(var(--top-header-height) + 12px); }
   overflow: hidden;
   border-block: 1px solid #252223;
   text-align: center;
-  font-size: clamp(55px, 21vw, 380px);
+  font-size: clamp(55px, 29vw, 380px);
   font-weight: 900;
   line-height: .89;
   letter-spacing: -.077em;
-  padding: .11em .04em .04em 0;
+  padding-block: .11em .04em;
 }
-.footer-artwork span { grid-area: 1 / 1; display: block; }
+.footer-artwork span {
+  grid-area: 1 / 1;
+  justify-self: center;
+  padding-inline: .035em .11em;
+}
 .footer-word-outline { color: var(--footer-ink); -webkit-text-stroke: 1px #5a5456; }
 .footer-word-image {
   color: transparent;
-  background: #bdb4ad url("/studio-footer.webp") center / cover no-repeat;
+  background: #bdb4ad url("/studio-footer.webp") center 68% / cover no-repeat;
   background-clip: text;
   -webkit-background-clip: text;
-  mask-image: linear-gradient(90deg, transparent 29%, #000 42%, #000 58%, transparent 71%);
+  mask-image: linear-gradient(90deg, transparent, #000 23%, #000 77%, transparent);
+  clip-path: inset(0 48%);
   opacity: 0;
-  transition: opacity .35s;
+  transition: opacity .4s, clip-path .9s cubic-bezier(.22, 1, .36, 1), background-position 1.3s cubic-bezier(.22, 1, .36, 1);
 }
-.footer-artwork[aria-pressed="true"] .footer-word-image { opacity: 1; }
-@media (hover: hover) and (pointer: fine) {
-  .footer-artwork:hover .footer-word-image { opacity: 1; }
+.footer-artwork:is([aria-pressed="true"], :hover) .footer-word-image {
+  background-position: center;
+  clip-path: inset(0);
+  opacity: 1;
+}
+@media (hover: none) {
+  .footer-artwork:hover:not([aria-pressed="true"]) .footer-word-image {
+    background-position: center 68%;
+    clip-path: inset(0 48%);
+    opacity: 0;
+  }
 }
 
 .workflow-showcase {
@@ -437,7 +450,6 @@ html { scroll-padding-top: calc(var(--top-header-height) + 12px); }
   .editorial-ghost { font-size: clamp(104px, 42vw, 260px); }
   .editorial-scroll { left: 5.4%; translate: none; padding-inline: 0; background: transparent; }
   .editorial-slide-controls { gap: 8px; }
-  .footer-artwork { font-size: clamp(55px, 22vw, 170px); }
 }
 @media (max-width: 850px) {
   .workflow-showcase { grid-template-columns: 1fr; gap: 18px; }

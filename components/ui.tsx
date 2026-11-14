@@ -123,13 +123,13 @@ export function Footer() {
 
 function FooterArtwork() {
   const [reveal, setReveal] = useState(false);
-  return <button type="button" className="footer-artwork" aria-label="Reveal the book artwork in STUDIO" aria-pressed={reveal}
+  return <button type="button" className="footer-artwork" aria-label="Reveal the artwork in BOOK" aria-pressed={reveal}
     onClick={() => setReveal((shown) => !shown)}
     onBlur={() => setReveal(false)}
     onPointerLeave={(event) => {
       if (event.pointerType === "mouse") setReveal(false);
     }}>
-    <span className="footer-word-outline" aria-hidden="true">STUDIO</span>
-    <span className="footer-word-image" aria-hidden="true">STUDIO</span>
+    <span className="footer-word-outline" aria-hidden="true">BOOK</span>
+    <span className="footer-word-image" aria-hidden="true">BOOK</span>
   </button>;
 }
