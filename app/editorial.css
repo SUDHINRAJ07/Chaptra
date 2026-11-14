@@ -294,7 +294,6 @@ html { scroll-padding-top: calc(var(--top-header-height) + 12px); }
 .site-footer .back-top { border-radius: 50%; border-color: #464043; color: #f6f1ed; }
 .site-footer .back-top:hover { background: #342c30; }
 .footer-artwork {
-  --footer-reveal: 48%;
   position: relative;
   display: grid;
   width: 100%;
@@ -312,10 +311,10 @@ html { scroll-padding-top: calc(var(--top-header-height) + 12px); }
 .footer-word-outline { color: var(--footer-ink); -webkit-text-stroke: 1px #5a5456; }
 .footer-word-image {
   color: transparent;
-  background: #bdb4ad url("/studio-footer.webp") center 53% / cover no-repeat;
+  background: #bdb4ad url("/studio-footer.webp") center / cover no-repeat;
   background-clip: text;
   -webkit-background-clip: text;
-  mask-image: linear-gradient(90deg, transparent calc(var(--footer-reveal) - 19%), #000 calc(var(--footer-reveal) - 8%), #000 calc(var(--footer-reveal) + 7%), transparent calc(var(--footer-reveal) + 23%));
+  mask-image: linear-gradient(90deg, transparent 29%, #000 42%, #000 58%, transparent 71%);
   opacity: 0;
   transition: opacity .35s;
 }

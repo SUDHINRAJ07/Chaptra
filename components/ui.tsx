@@ -126,14 +126,7 @@ function FooterArtwork() {
   return <button type="button" className="footer-artwork" aria-label="Reveal the book artwork in STUDIO" aria-pressed={reveal}
     onClick={() => setReveal((shown) => !shown)}
     onBlur={() => setReveal(false)}
-    onPointerMove={(event) => {
-      if (event.pointerType !== "mouse") return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      const position = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-      event.currentTarget.style.setProperty("--footer-reveal", `${position * 100}%`);
-    }}
     onPointerLeave={(event) => {
-      event.currentTarget.style.removeProperty("--footer-reveal");
       if (event.pointerType === "mouse") setReveal(false);
     }}>
     <span className="footer-word-outline" aria-hidden="true">STUDIO</span>
