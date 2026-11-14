@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, FileText } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, FileText, Pause, Play } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookHero } from "./book-hero";
 import { chapterTitle, contents, passage } from "./sample";
 
@@ -13,8 +13,8 @@ const slides = [
   { label: "Publishing outputs", title: "One book.", emphasis: "Two editions.", description: "Prepare a print-ready PDF and a reflowable EPUB from the same reviewed manuscript.", action: "See publishing outputs", href: "#publishing-outputs" },
 ];
 
-function SlideArtwork({ index }: { index: number }) {
-  if (index === 0) return <BookHero />;
+function SlideArtwork({ index, onReadingChange }: { index: number; onReadingChange: (open: boolean) => void }) {
+  if (index === 0) return <BookHero onReadingChange={onReadingChange} />;
   if (index === 1) return <div className="editorial-manuscript">
     <div className="editorial-file"><FileText size={17} /> the-quiet-between.docx</div>
     <h2>I. {chapterTitle}</h2>
@@ -38,9 +38,24 @@ function slideNumber(index: number) {
 export function EditorialHero() {
   const reducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
+  const [rotation, setRotation] = useState<boolean | null>(null);
+  const [reading, setReading] = useState(false);
+  const [slideFocused, setSlideFocused] = useState(false);
+  const rotating = rotation ?? !reducedMotion;
   const slide = slides[index];
-  const turn = (direction: number) => setIndex((current) => (current + direction + slides.length) % slides.length);
+  const turn = (direction: number) => {
+    setReading(false);
+    setIndex((current) => (current + direction + slides.length) % slides.length);
+  };
   const duration = reducedMotion ? 0 : 0.45;
+
+  useEffect(() => {
+    if (!rotating || reading || slideFocused) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setIndex((current) => (current + 1) % slides.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [index, rotating, reading, slideFocused]);
 
   return <section className="editorial-hero" aria-label="Featured publishing workflow" aria-roledescription="carousel">
     <div className="editorial-masthead">
@@ -48,13 +63,18 @@ export function EditorialHero() {
       <span>Gentize Innovations</span>
     </div>
     <div className="editorial-slide-picker" aria-label="Choose a slide">
-      {slides.map((item, position) => <button key={item.label} type="button" onClick={() => setIndex(position)}
+      {slides.map((item, position) => <button key={item.label} type="button" onClick={() => {
+        if (index !== position) setReading(false);
+        setIndex(position);
+      }}
         aria-label={`Show slide ${position + 1}: ${item.label}`} aria-pressed={index === position}>
         {slideNumber(position)} <span aria-hidden="true" />
       </button>)}
     </div>
     <span className="editorial-ghost" aria-hidden="true">{slideNumber(index)}</span>
-    <div className="editorial-slide" role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`}>
+    <div className="editorial-slide" role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`}
+      onFocusCapture={() => setSlideFocused(true)}
+      onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSlideFocused(false); }}>
       <AnimatePresence initial={false} mode="wait">
         <motion.div className="editorial-slide-content" key={index}
           initial={reducedMotion ? false : { opacity: 0 }}
@@ -70,7 +90,7 @@ export function EditorialHero() {
             initial={reducedMotion ? false : { clipPath: "inset(0 0 12% 0)", y: 18 }}
             animate={{ clipPath: "inset(0% -12% -12% -12%)", y: 0 }}
             transition={{ duration, ease: [0.22, 1, 0.36, 1] }}>
-            <SlideArtwork index={index} />
+            <SlideArtwork index={index} onReadingChange={setReading} />
           </motion.div>
           <p className="editorial-hero-summary">{slide.description}</p>
         </motion.div>
@@ -78,6 +98,9 @@ export function EditorialHero() {
     </div>
     <a className="editorial-scroll" href="#how-it-works">Scroll <ArrowDown size={15} /></a>
     <div className="editorial-slide-controls" aria-label="Slide navigation">
+      <button type="button" aria-label={rotating ? "Pause automatic slides" : "Play automatic slides"} onClick={() => setRotation(!rotating)}>
+        {rotating ? <Pause size={15} /> : <Play size={15} />}
+      </button>
       <button type="button" aria-label="Previous slide" onClick={() => turn(-1)}><ArrowLeft size={17} /></button>
       <output aria-label="Current slide">{slideNumber(index)} <span /> {slideNumber(slides.length - 1)}</output>
       <button type="button" aria-label="Next slide" onClick={() => turn(1)}><ArrowRight size={17} /></button>

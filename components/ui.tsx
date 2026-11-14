@@ -7,7 +7,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { studioUrl } from "./config";
 
 const navigation = [
-  { title: "Company", links: [{ href: "#top", title: "Home" }, { href: "#about", title: "About" }] },
   { title: "Workflow", links: [{ href: "#how-it-works", title: "How It Works" }, { href: "#studio-preview", title: "Book Preview" }] },
   { title: "Platform", links: [{ href: "#features", title: "Features" }, { href: "#technology", title: "Technology" }] },
 ];
@@ -49,6 +48,7 @@ export function Header() {
             event.currentTarget.querySelector<HTMLDetailsElement>("details[open]")?.removeAttribute("open");
           }
         }}>
+        <a className="top-navigation-direct" href="#top">Home</a>
         {navigation.map(({ title, links }) => <details key={title} name="top-navigation">
           <summary>{title}<ChevronDown size={14} aria-hidden="true" /></summary>
           <div className="top-navigation-links">
@@ -56,6 +56,7 @@ export function Header() {
           </div>
         </details>)}
         <a className="top-navigation-direct" href="#publishing-outputs">Outputs</a>
+        <a className="top-navigation-direct" href="#about">About</a>
       </nav>
       <a className="top-header-demo" href={studioUrl || "#studio-preview"}>Try the demo <ArrowUpRight size={15} /></a>
     </div>

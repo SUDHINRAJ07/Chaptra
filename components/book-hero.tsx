@@ -16,7 +16,7 @@ class BookFallback extends Component<{ children: ReactNode; onError: () => void 
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-export function BookHero() {
+export function BookHero({ onReadingChange }: { onReadingChange?: (open: boolean) => void }) {
   const controls = useRef<BookControls>({ ...restingPose, dragging: false });
   const gesture = useRef({ startX: 0, startY: 0, x: 0, y: 0, startedAt: 0, time: 0, pointer: -1, moved: false, turnPage: false });
   const lastTap = useRef<{ x: number; y: number; time: number; pointerType: string } | null>(null);
@@ -44,6 +44,7 @@ export function BookHero() {
     lastTap.current = null;
     Object.assign(controls.current, restingPose);
     setOpen(false);
+    onReadingChange?.(false);
     setPage(0);
     controls.current.redraw?.();
   }
@@ -53,6 +54,7 @@ export function BookHero() {
     const next = !controls.current.open;
     Object.assign(controls.current, restingPose, { open: next, yaw: next ? -0.18 : restingPose.yaw });
     setOpen(next);
+    onReadingChange?.(next);
     setPage(0);
     controls.current.redraw?.();
   }
@@ -70,6 +72,7 @@ export function BookHero() {
   function showPoster() {
     setReady(false);
     setInteractive(false);
+    onReadingChange?.(false);
   }
 
   function release(pointer: number, cancel = false) {
@@ -173,12 +176,12 @@ export function BookHero() {
       </div>
       {interactive && <BookFallback onError={showPoster}><Scene controls={controls} reduced={reduced} onReady={() => setReady(true)} onLost={showPoster} /></BookFallback>}
     </div>
-    {ready && <div className="art-caption">
-        {open ? <div className="art-pages" aria-label="Sample book pages">
+    {ready && open && <div className="art-caption">
+        <div className="art-pages" aria-label="Sample book pages">
           <button type="button" className="icon-button" onClick={() => turnPage(-1)} disabled={page === 0} aria-label="Previous sample page"><ChevronLeft size={17} /></button>
           <output aria-label={heroPageNames[page]}>{page + 1} / {heroPageNames.length}</output>
           <button type="button" className="icon-button" onClick={() => turnPage(1)} disabled={page === heroPageNames.length - 1} aria-label="Next sample page"><ChevronRight size={17} /></button>
-        </div> : <span>Drag to rotate <span aria-hidden="true">·</span> Double-tap to open</span>}
+        </div>
     </div>}
   </div>;
 }

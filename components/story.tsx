@@ -53,69 +53,31 @@ export function SectionReveals() {
 }
 
 export function Story() {
-  const container = useRef<HTMLDivElement>(null);
-  const pinned = useRef<HTMLDivElement>(null);
-  const scrollRange = useRef<{ start: number; end: number } | null>(null);
+  const stagePanel = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const [stage, setStage] = useState(0);
+  const activeStage = stages[stage];
 
-  useEffect(() => {
-    let active = true;
-    let revert: (() => void) | undefined;
-    loadScroll().then(({ gsap, ScrollTrigger }) => {
-      if (!active || !container.current || !pinned.current) return;
-      const media = gsap.matchMedia();
-      revert = () => media.revert();
-      media.add("(min-width: 900px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)", () => {
-        const trigger = ScrollTrigger.create({
-          trigger: container.current,
-          pin: pinned.current,
-          start: () => `top ${(document.querySelector<HTMLElement>(".top-header")?.offsetHeight ?? 0) + 12}px`,
-          end: "+=840",
-          anticipatePin: 1,
-          onUpdate: ({ progress }) => setStage(Math.min(stages.length - 1, Math.floor(progress * stages.length))),
-        });
-        scrollRange.current = trigger;
-        return () => { scrollRange.current = null; trigger.kill(); };
-      });
-    });
-    return () => { active = false; revert?.(); };
-  }, []);
-
-  function select(index: number) {
-    setStage(index);
-    if (!scrollRange.current) return;
-    const { start, end } = scrollRange.current;
-    window.scrollTo({ top: start + ((index + 0.5) / stages.length) * (end - start), behavior: "instant" });
-  }
-
-  const { title, format, text } = stages[stage];
-  return <div className="story-track" ref={container}>
-    <div className="story-panel" ref={pinned}>
-      <div className="story-steps" aria-label="Publishing workflow">
-        {stages.map(({ title: name, icon: Icon }, index) => <button className="story-step" type="button" key={name} onClick={() => select(index)} aria-pressed={index === stage}>
-          <Icon size={17} /><span>{name}</span>
-        </button>)}
-      </div>
-      <div className="story-grid">
-        <div className="story-description">
-          <span className="demo-label">SAMPLE WORKFLOW</span>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={stage} initial={reduced ? false : { opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? undefined : { opacity: 0, y: -6 }} transition={{ duration: 0.16 }}>
-              <h3>{title}</h3><p>{text}</p><span className="story-format">{format}</span>
-            </motion.div>
-          </AnimatePresence>
-          <button type="button" className="story-next" onClick={() => select((stage + 1) % stages.length)}>
-            {stage === stages.length - 1 ? "Start again" : "Next step"} <ArrowRight size={17} />
-          </button>
-        </div>
-        <div className="story-stage" aria-label="Sample manuscript visualization">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div className={"story-frame story-frame-" + stage} key={stage}
-              initial={reduced ? false : { opacity: 0, scale: 0.92, y: 28, rotateY: -24, rotateX: 11 }}
-              animate={{ opacity: 1, scale: 1, y: 0, rotateY: 0, rotateX: 0 }}
-              exit={reduced ? undefined : { opacity: 0, scale: 0.96, y: -13, rotateY: 17 }}
-              transition={{ duration: reduced ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}>
+  return <div className="story-grid workflow-showcase">
+    <div className="story-stage" id="workflow-preview" ref={stagePanel} aria-label="Sample manuscript visualization"
+      onPointerMove={(event) => {
+        if (reduced || event.pointerType !== "mouse") return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty("--workflow-yaw", `${((event.clientX - bounds.left) / bounds.width - 0.5) * 12}deg`);
+        event.currentTarget.style.setProperty("--workflow-pitch", `${(0.5 - (event.clientY - bounds.top) / bounds.height) * 9}deg`);
+      }}
+      onPointerLeave={(event) => {
+        event.currentTarget.style.removeProperty("--workflow-yaw");
+        event.currentTarget.style.removeProperty("--workflow-pitch");
+      }}>
+      <span className="workflow-stage-number" aria-hidden="true">{String(stage + 1).padStart(2, "0")}</span>
+      <div className="workflow-tilt">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.div className={"story-frame story-frame-" + stage} key={stage}
+            initial={reduced ? false : { opacity: 0, scale: 0.92, y: 20, rotateY: -22, rotateX: 9 }}
+            animate={{ opacity: 1, scale: 1, y: 0, rotateY: 0, rotateX: 0 }}
+            exit={{ opacity: 0, scale: reduced ? 1 : 0.97, y: reduced ? 0 : -9, rotateY: reduced ? 0 : 12 }}
+            transition={{ duration: reduced ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}>
               {stage < 2 && <div className="raw-sheet story-doc">
                 <div className="raw-file"><FileText size={16} /> the-quiet-between.docx</div>
                 <div className={stage === 1 ? "parsed-title" : ""}>I. {chapterTitle}{stage === 1 && <span>HEADING 1 <Check size={12} /></span>}</div>
@@ -130,10 +92,21 @@ export function Story() {
                 <motion.div initial={reduced ? false : { x: "42%", rotateY: -36, rotate: -8 }} animate={{ x: 0, rotateY: 0, rotate: 0 }} transition={{ type: "spring", stiffness: 180, damping: 19 }}><FileText size={34} /><strong>PDF</strong><small>Print edition</small></motion.div>
                 <motion.div initial={reduced ? false : { x: "-42%", rotateY: 36, rotate: 8 }} animate={{ x: 0, rotateY: 0, rotate: 0 }} transition={{ type: "spring", stiffness: 180, damping: 19 }}><BookOpen size={34} /><strong>EPUB 3</strong><small>Digital edition</small></motion.div>
               </div>}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
+      <div className="workflow-stage-label"><activeStage.icon size={17} />{activeStage.title}<span>{activeStage.format}</span></div>
+    </div>
+    <div className="story-steps" role="group" aria-label="Publishing workflow">
+      {stages.map(({ title, text, icon: Icon }, index) => <button className="story-step" type="button" key={title}
+        onPointerEnter={(event) => { if (event.pointerType === "mouse") setStage(index); }}
+        onFocus={() => setStage(index)} onClick={() => setStage(index)} aria-pressed={index === stage} aria-controls="workflow-preview">
+        <span className="workflow-card-top"><Icon size={21} aria-hidden="true" /><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span></span>
+        <strong>{title}</strong><span className="workflow-card-copy">{text}</span>
+      </button>)}
+      <button type="button" className="story-next" onClick={() => setStage((stage + 1) % stages.length)}>
+        {stage === stages.length - 1 ? "Start again" : "Next step"} <ArrowRight size={17} />
+      </button>
     </div>
   </div>;
 }
