@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownRight, ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
@@ -20,6 +20,7 @@ export function Brand({ dark = false }: { dark?: boolean } = {}) {
 export function Header() {
   const header = useRef<HTMLElement>(null);
   const nav = useRef<HTMLElement>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 320, damping: 34, restDelta: 0.001 });
@@ -39,14 +40,31 @@ export function Header() {
 
   useEffect(() => {
     const dismiss = (event: PointerEvent) => {
-      if (nav.current?.contains(event.target as Node)) return;
-      nav.current?.querySelector<HTMLDetailsElement>("details[open]")?.removeAttribute("open");
+      const target = event.target as Node;
+      if (!nav.current?.contains(target)) {
+        nav.current?.querySelector<HTMLDetailsElement>("details[open]")?.removeAttribute("open");
+      }
+      if (!header.current?.contains(target)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    const onResize = () => {
+      if (window.innerWidth > 660) setMobileMenuOpen(false);
     };
     document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
 
-  return <header className="top-header" ref={header}>
+  return <header className="top-header" ref={header}
+    onKeyDown={(event) => {
+      if (event.key === "Escape" && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    }}>
     <div className="scroll-progress-track" aria-hidden="true">
       <motion.span className="scroll-progress-bar" style={{ scaleX: reduced ? scrollYProgress : smoothProgress }} />
     </div>
@@ -77,7 +95,45 @@ export function Header() {
         <a className="top-navigation-direct" href="#about">About</a>
       </nav>
       <a className="top-header-demo" href={studioSignInUrl || "#studio-preview"}>Try the demo <ArrowUpRight size={15} /></a>
+      <button
+        type="button"
+        className="mobile-menu-toggle"
+        aria-expanded={mobileMenuOpen}
+        aria-controls="mobile-nav-drawer"
+        aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+        onClick={() => setMobileMenuOpen((open) => !open)}
+      >
+        {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+      </button>
     </div>
+    {mobileMenuOpen && (
+      <nav id="mobile-nav-drawer" className="mobile-nav-drawer" aria-label="Mobile navigation"
+        onClick={(event) => {
+          if ((event.target as Element).closest("a")) {
+            setMobileMenuOpen(false);
+          }
+        }}>
+        <div className="mobile-nav-group">
+          <span className="mobile-nav-group-title">Explore</span>
+          <div className="mobile-nav-links">
+            <a href="#top">Home</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#studio-preview">Book Preview</a>
+            <a href="#publishing-outputs">Outputs</a>
+          </div>
+        </div>
+        <div className="mobile-nav-group">
+          <span className="mobile-nav-group-title">Platform</span>
+          <div className="mobile-nav-links">
+            <a href="#features">Features</a>
+            <a href="#technology">Technology</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#faq">FAQ</a>
+            <a href="#about">About</a>
+          </div>
+        </div>
+      </nav>
+    )}
   </header>;
 }
 
