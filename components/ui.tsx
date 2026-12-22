@@ -1,27 +1,41 @@
 "use client";
 
 import { ArrowDownRight, ArrowUpRight, ChevronDown } from "lucide-react";
-import { motion, useReducedMotion, useSpring } from "motion/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
-import { studioUrl } from "./config";
+import { studioSignInUrl } from "./config";
 
 const navigation = [
   { title: "Workflow", links: [{ href: "#how-it-works", title: "How It Works" }, { href: "#studio-preview", title: "Book Preview" }] },
-  { title: "Platform", links: [{ href: "#features", title: "Features" }, { href: "#technology", title: "Technology" }] },
+  { title: "Platform", links: [{ href: "#features", title: "Features" }, { href: "#technology", title: "Technology" }, { href: "#faq", title: "FAQ" }] },
 ];
 
-export function Brand() {
-  return <a className="brand" href="#top" aria-label="BOOK Creation Studio home">
-    <span className="brand-mark" aria-hidden="true">
-      <span className="brand-book"><span /><span /></span>
-    </span>
-    <span>BOOK<span className="brand-rest"> Creation Studio</span><small>GENTIZE INNOVATIONS</small></span>
+export function Brand({ dark = false }: { dark?: boolean } = {}) {
+  return <a className="brand" href="#top" aria-label="Chaptera home">
+    <img className="brand-logo" src={dark ? "/chaptera-logo-footer.png" : "/chaptera-logo.png"} alt="Chaptera" width={1281} height={263} />
   </a>;
 }
 
 export function Header() {
+  const header = useRef<HTMLElement>(null);
   const nav = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 320, damping: 34, restDelta: 0.001 });
+
+  useLayoutEffect(() => {
+    const el = header.current;
+    if (!el) return;
+    const syncOffset = () => {
+      const offset = Math.round(el.getBoundingClientRect().height);
+      document.documentElement.style.setProperty("--scroll-offset", `${offset}px`);
+    };
+    syncOffset();
+    const observer = new ResizeObserver(syncOffset);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const dismiss = (event: PointerEvent) => {
@@ -32,7 +46,10 @@ export function Header() {
     return () => document.removeEventListener("pointerdown", dismiss);
   }, []);
 
-  return <header className="top-header">
+  return <header className="top-header" ref={header}>
+    <div className="scroll-progress-track" aria-hidden="true">
+      <motion.span className="scroll-progress-bar" style={{ scaleX: reduced ? scrollYProgress : smoothProgress }} />
+    </div>
     <div className="top-header-inner shell">
       <Brand />
       <nav ref={nav} className="top-navigation" aria-label="Main navigation"
@@ -56,9 +73,10 @@ export function Header() {
           </div>
         </details>)}
         <a className="top-navigation-direct" href="#publishing-outputs">Outputs</a>
+        <a className="top-navigation-direct" href="#pricing">Pricing</a>
         <a className="top-navigation-direct" href="#about">About</a>
       </nav>
-      <a className="top-header-demo" href={studioUrl || "#studio-preview"}>Try the demo <ArrowUpRight size={15} /></a>
+      <a className="top-header-demo" href={studioSignInUrl || "#studio-preview"}>Try the demo <ArrowUpRight size={15} /></a>
     </div>
   </header>;
 }
@@ -108,28 +126,92 @@ export function Footer() {
   return <footer className="site-footer">
     <div className="shell">
       <div className="footer-main">
-        <div><Brand /><p>From Manuscript to Masterpiece.</p></div>
+        <div><Brand dark /><p>From Manuscript to Masterpiece.</p></div>
         <nav aria-label="Footer navigation">
-          <a href="#features">Product Features</a><a href="#technology">Technology</a><a href="#about">About the Project</a>
+          <a href="#features">Product Features</a><a href="#technology">Technology</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#about">About the Project</a>
           {github && <a href={github}>GitHub <ArrowUpRight size={14} /></a>}
           {linkedin && <a href={linkedin}>LinkedIn <ArrowUpRight size={14} /></a>}
         </nav>
       </div>
     </div>
     <FooterArtwork />
-    <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Gentize Innovations</span><span>BOOK Creation Studio</span><a className="back-top" href="#top" aria-label="Back to top"><ArrowDownRight size={20} /></a></div>
+    <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Gentize Innovations</span><span>Chaptera</span><a className="back-top" href="#top" aria-label="Back to top"><ArrowDownRight size={20} /></a></div>
   </footer>;
 }
 
 function FooterArtwork() {
-  const [reveal, setReveal] = useState(false);
-  return <button type="button" className="footer-artwork" aria-label="Reveal the artwork in BOOK" aria-pressed={reveal}
-    onClick={() => setReveal((shown) => !shown)}
-    onBlur={() => setReveal(false)}
-    onPointerLeave={(event) => {
-      if (event.pointerType === "mouse") setReveal(false);
-    }}>
-    <span className="footer-word-outline" aria-hidden="true">BOOK</span>
-    <span className="footer-word-image" aria-hidden="true">BOOK</span>
-  </button>;
+  const word = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useLayoutEffect(() => {
+    const element = word.current;
+    if (!element) return;
+    const letters = Array.from(element.querySelectorAll<HTMLElement>(".footer-letter"));
+
+    const alignArtwork = () => {
+      const { left, width: visualWidth } = element.getBoundingClientRect();
+      const width = Number.parseFloat(getComputedStyle(element).width);
+      if (visualWidth <= 0 || width <= 0) return;
+      // Background positions use the word's width before horizontal scaling.
+      const toLayoutPixels = width / visualWidth;
+      const offsets = letters.map((letter) => (left - (letter.firstElementChild ?? letter).getBoundingClientRect().left) * toLayoutPixels);
+      element.style.setProperty("--art-width", width + "px");
+      letters.forEach((letter, index) => {
+        letter.style.setProperty("--art-offset", offsets[index] + "px");
+      });
+    };
+
+    alignArtwork();
+    const observer = new ResizeObserver(alignArtwork);
+    observer.observe(element);
+    letters.forEach((letter) => observer.observe(letter));
+    return () => {
+      observer.disconnect();
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+    };
+  }, []);
+
+  const activateAtPoint = (clientX: number) => {
+    const element = word.current;
+    if (!element) return;
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    const letters = Array.from(element.querySelectorAll<HTMLElement>(".footer-letter"));
+    const hit = letters.findIndex((letter) => {
+      const rect = letter.getBoundingClientRect();
+      return clientX >= rect.left && clientX <= rect.right;
+    });
+    if (hit !== -1) setActiveIndex(hit);
+  };
+
+  const scheduleHide = () => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setActiveIndex(null), 950);
+  };
+
+  return <div className="footer-artwork" aria-hidden="true"
+    onPointerDown={(event) => {
+      if (event.pointerType !== "mouse") activateAtPoint(event.clientX);
+    }}
+    onPointerMove={(event) => {
+      if (event.pointerType !== "mouse" && event.buttons > 0) activateAtPoint(event.clientX);
+    }}
+    onTouchStart={(event) => {
+      if (event.touches.length > 0) activateAtPoint(event.touches[0].clientX);
+    }}
+    onTouchMove={(event) => {
+      if (event.touches.length > 0) activateAtPoint(event.touches[0].clientX);
+    }}
+    onTouchEnd={scheduleHide}
+    onPointerUp={scheduleHide}
+    onPointerCancel={scheduleHide}>
+    <div className="footer-word" ref={word}>
+      {Array.from("STUDIO", (letter, index) => (
+        <span className="footer-letter" key={letter} data-letter={letter}
+          data-active={activeIndex === index ? "true" : undefined}>
+          <span>{letter}</span>
+        </span>
+      ))}
+    </div>
+  </div>;
 }

@@ -14,10 +14,10 @@ export function Comparison() {
         <button type="button" onClick={() => setView("contents")} aria-pressed={view === "contents"}>Contents</button>
       </div>
     </div>
-    <div className="comparison-stage" style={{ "--position": position + "%" } as CSSProperties}>
+    <div className="comparison-stage" style={{ "--position": position + "%", "--page-tilt": (position - 50) * .18 + "deg" } as CSSProperties}>
       <div className="compare-layer compare-before">
         <div className="compare-label"><FileText size={14} /> Raw manuscript</div>
-        <div className="compare-paper raw-sheet">
+        <div key={view} className="compare-paper raw-sheet">
           <div className="raw-file"><FileText size={15} /> the-quiet-between.docx</div>
           {view === "chapter" ? <><p>I. {chapterTitle}</p>{passage.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</> :
             <><p>Contents</p>{contents.map(({ title }) => <p key={title}>{title}</p>)}</>}
@@ -25,7 +25,7 @@ export function Comparison() {
       </div>
       <div className="compare-layer compare-after">
         <div className="compare-label"><Type size={14} /> Typeset book</div>
-        <div className="compare-paper comparison-paper-typeset">
+        <div key={view} className="compare-paper comparison-paper-typeset">
           <span className="running-header">{bookTitle}</span>
           {view === "chapter" ? <><span>I.</span><h4>{chapterTitle}</h4><p>{passage[0]}</p><p>{passage[1]}</p></> :
             <><h4>Contents</h4>{contents.map(({ title, folio }) => <p className="toc-entry" key={title}><span>{title}</span><i /><span>{folio}</span></p>)}</>}

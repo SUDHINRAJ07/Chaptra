@@ -25,6 +25,10 @@ type SceneProps = {
   onLost: () => void;
 };
 
+const coverCloth = "#1c1c1e";
+const coverIvory = "#f5efe0";
+const coverGold = "#ffbf00";
+
 function texture(width: number, height: number, draw: (context: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -38,58 +42,111 @@ function texture(width: number, height: number, draw: (context: CanvasRenderingC
 
 function cover(context: CanvasRenderingContext2D, art?: HTMLImageElement, back = false) {
   const { width, height } = context.canvas;
-  const cloth = "#352014";
-  const transparentCloth = "#35201400";
+  const cloth = context.createLinearGradient(0, 0, width, height);
+  cloth.addColorStop(0, "#2d2d31");
+  cloth.addColorStop(0.48, "#1b1b1d");
+  cloth.addColorStop(1, "#101012");
   context.fillStyle = cloth;
   context.fillRect(0, 0, width, height);
-  if (art && !back) {
-    const artworkHeight = 590;
-    const scale = Math.max(width / art.width, artworkHeight / art.height);
-    const drawWidth = art.width * scale;
-    const drawHeight = art.height * scale;
+
+  // Fine woven cloth and restrained foil corners give the jacket a tactile finish.
+  context.fillStyle = "#fff7e803";
+  for (let y = 0; y < height; y += 5) context.fillRect(0, y, width, 1);
+  context.strokeStyle = "#ffbf0075";
+  context.lineWidth = 1.5;
+  context.strokeRect(34, 34, width - 68, height - 68);
+  context.fillStyle = coverGold;
+  context.fillRect(34, 73, 5, 124);
+  context.strokeStyle = "#ffbf00a8";
+  context.lineWidth = 2;
+  for (const [x, y, direction] of [[51, 51, 1], [width - 51, height - 51, -1]]) {
+    context.beginPath();
+    context.moveTo(x, y + direction * 32);
+    context.lineTo(x, y);
+    context.lineTo(x + direction * 32, y);
+    context.stroke();
+  }
+
+  context.textAlign = "left";
+  context.fillStyle = coverIvory;
+  context.font = "600 17px Inter Variable, sans-serif";
+  context.letterSpacing = "4px";
+  context.fillText("GENTIZE EDITIONS", 72, 101);
+  context.letterSpacing = "0px";
+
+  if (back) {
+    context.font = "500 54px Playfair Display Variable, Georgia, serif";
+    context.fillText("The Quiet Between", 72, 294);
+    context.fillStyle = coverGold;
+    context.fillRect(72, 335, 65, 4);
+    context.fillStyle = coverIvory;
+    context.font = "28px Playfair Display Variable, Georgia, serif";
+    ["On a remote island, a letter arrives", "with no address. Its search for a reader", "changes the shape of a whole summer."].forEach((line, index) => context.fillText(line, 72, 415 + index * 43));
+  } else {
+    context.font = "500 100px Playfair Display Variable, Georgia, serif";
+    context.fillText("The Quiet", 66, 225);
+    context.font = "italic 500 107px Playfair Display Variable, Georgia, serif";
+    context.fillText("Between", 66, 335);
+    context.fillStyle = "#d9d2c5";
+    context.font = "500 14px Inter Variable, sans-serif";
+    context.letterSpacing = "5px";
+    context.fillText("A NOVEL", 76, 381);
+    context.letterSpacing = "0px";
+
+    const cx = width / 2 + 14;
+    const cy = 631;
+    const radius = 226;
     context.save();
     context.beginPath();
-    context.rect(0, 325, width, artworkHeight);
+    context.arc(cx, cy, radius, 0, Math.PI * 2);
     context.clip();
-    context.filter = "grayscale(1) sepia(.55)";
-    context.drawImage(art, (width - drawWidth) / 2, 325 + (artworkHeight - drawHeight) / 2, drawWidth, drawHeight);
-    context.filter = "none";
-    const mask = context.createLinearGradient(0, 325, 0, 915);
-    mask.addColorStop(0, cloth);
-    mask.addColorStop(0.28, transparentCloth);
-    mask.addColorStop(0.72, transparentCloth);
-    mask.addColorStop(1, cloth);
-    context.fillStyle = mask;
-    context.fillRect(0, 325, width, artworkHeight);
+    context.fillStyle = "#18181a";
+    context.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+    if (art) {
+      const scale = Math.max(radius * 2 / art.width, radius * 2 / art.height);
+      const drawWidth = art.width * scale;
+      const drawHeight = art.height * scale;
+      context.filter = "saturate(0.1) contrast(0.94)";
+      context.drawImage(art, cx - drawWidth / 2, cy - drawHeight / 2, drawWidth, drawHeight);
+      context.filter = "none";
+    }
+    const shade = context.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+    shade.addColorStop(0, "#14141630");
+    shade.addColorStop(0.6, "#14141600");
+    shade.addColorStop(1, "#ffbf0022");
+    context.fillStyle = shade;
+    context.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
     context.restore();
+
+    context.strokeStyle = "#f2e5ba88";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.arc(cx, cy, radius + 10, 0, Math.PI * 2);
+    context.stroke();
+    context.strokeStyle = coverGold;
+    context.lineWidth = 5;
+    context.beginPath();
+    context.arc(cx, cy, radius + 20, -Math.PI * 0.28, Math.PI * 0.32);
+    context.stroke();
+    context.fillStyle = coverGold;
+    context.beginPath();
+    context.arc(cx + (radius + 20) * Math.cos(-Math.PI * 0.28), cy + (radius + 20) * Math.sin(-Math.PI * 0.28), 6, 0, Math.PI * 2);
+    context.fill();
   }
-  context.strokeStyle = "#d4a76088";
-  context.lineWidth = 2;
-  context.strokeRect(33, 35, width - 66, height - 70);
-  context.strokeStyle = "#d4a7603e";
-  context.strokeRect(45, 47, width - 90, height - 94);
-  context.fillStyle = "#efce9b";
-  context.textAlign = "center";
-  context.font = "600 19px Inter Variable, sans-serif";
+
+  context.strokeStyle = "#ffbf0080";
+  context.lineWidth = 1;
+  context.beginPath();
+  context.moveTo(72, 895);
+  context.lineTo(width - 72, 895);
+  context.stroke();
+  context.fillStyle = coverIvory;
+  context.font = "600 21px Inter Variable, sans-serif";
   context.letterSpacing = "5px";
-  context.fillText("GENTIZE EDITIONS", width / 2, 111);
+  context.fillText("ELENA ROWAN", 73, 935);
   context.letterSpacing = "0px";
-  context.fillStyle = "#fff1d9";
-  context.font = "500 106px Playfair Display Variable, Georgia, serif";
-  if (back) {
-    context.font = "500 55px Playfair Display Variable, Georgia, serif";
-    context.fillText("The Quiet Between", width / 2, 312);
-    context.font = "26px Playfair Display Variable, Georgia, serif";
-    ["On a remote island, a letter arrives", "with no address. Its search for a reader", "changes the shape of a whole summer."].forEach((line, index) => context.fillText(line, width / 2, 429 + index * 39));
-  } else {
-    context.fillText("The Quiet", width / 2, 240);
-    context.fillText("Between", width / 2, 350);
-  }
-  context.fillStyle = "#ddb170";
-  context.fillRect(width / 2 - 26, back ? 360 : 385, 52, 2);
-  context.font = "600 20px Inter Variable, sans-serif";
-  context.letterSpacing = "6px";
-  context.fillText("ELENA ROWAN", width / 2, 931);
+  context.fillStyle = coverGold;
+  context.fillRect(width - 92, 915, 19, 19);
 }
 
 function pageEdge(context: CanvasRenderingContext2D, across: boolean) {
@@ -105,13 +162,13 @@ function pageEdge(context: CanvasRenderingContext2D, across: boolean) {
 }
 
 function spine(context: CanvasRenderingContext2D) {
-  context.fillStyle = "#472a19";
+  context.fillStyle = coverCloth;
   context.fillRect(0, 0, 160, 980);
-  context.strokeStyle = "#d6a36088";
+  context.strokeStyle = coverGold;
   context.strokeRect(16, 36, 128, 908);
   context.translate(80, 490);
   context.rotate(Math.PI / 2);
-  context.fillStyle = "#fff0d6";
+  context.fillStyle = coverIvory;
   context.font = "500 45px Playfair Display Variable, Georgia, serif";
   context.textAlign = "center";
   context.textBaseline = "middle";
@@ -128,7 +185,8 @@ function Book({ controls, reduced, onReady, onLost }: SceneProps) {
   const leafBack = useRef<MeshStandardMaterial>(null);
   const pageTurn = useRef({ shown: 0, target: 0, progress: 1 });
   const spring = useRef({ pitch: 0, yaw: 0 });
-  const enteredAt = useRef<number | null>(null);
+  const initialFrame = useRef(true);
+  const readyFrame = useRef<number | null>(null);
   const callbacks = useRef({ onReady, onLost });
   const [maps, setMaps] = useState<CanvasTexture[] | null>(null);
   const [visible, setVisible] = useState(true);
@@ -162,6 +220,7 @@ function Book({ controls, reduced, onReady, onLost }: SceneProps) {
     Promise.all([
       artwork,
       document.fonts.load("500 100px Playfair Display Variable").catch(() => []),
+      document.fonts.load("italic 500 107px Playfair Display Variable").catch(() => []),
       document.fonts.load("600 23px Inter Variable").catch(() => []),
     ]).then(([image]) => {
       if (!active) return;
@@ -171,7 +230,10 @@ function Book({ controls, reduced, onReady, onLost }: SceneProps) {
         texture(160, 980, spine),
         texture(132, 580, (context) => pageEdge(context, false)),
         texture(390, 132, (context) => pageEdge(context, true)),
-        ...heroPageNames.map((_, index) => texture(700, 980, (context) => drawHeroPage(context, index))),
+        ...heroPageNames.map((_, index) => texture(1400, 1960, (context) => {
+          context.scale(2, 2);
+          drawHeroPage(context, index);
+        })),
       ];
       setMaps(textures);
     });
@@ -179,28 +241,29 @@ function Book({ controls, reduced, onReady, onLost }: SceneProps) {
   }, []);
 
   useEffect(() => {
-    if (maps) { invalidate(); callbacks.current.onReady(); }
+    if (maps) invalidate();
   }, [maps, invalidate]);
+
+  useEffect(() => () => {
+    if (readyFrame.current !== null) cancelAnimationFrame(readyFrame.current);
+  }, []);
 
   useFrame(({ clock }, delta) => {
     if (!group.current || !hinge.current || !leaf.current || !rightPaper.current || !leftPaper.current || !leafFront.current || !leafBack.current || !maps) return;
     if (visible && !reduced) invalidate();
     const state = controls.current;
     const elapsed = Math.min(0.035, delta);
-    if (enteredAt.current === null) enteredAt.current = clock.elapsedTime;
-    const entranceTime = MathUtils.clamp((clock.elapsedTime - enteredAt.current) / 1.65, 0, 1);
-    const entrance = reduced ? 0 : (1 - entranceTime) ** 3;
     if (!state.dragging && !reduced) {
       state.yaw += state.velocity * elapsed;
       state.velocity *= Math.exp(-6.5 * elapsed);
     }
     const targets = {
-      pitch: state.pitch - state.hoverY * 0.18 - entrance * 0.33,
-      yaw: state.yaw + state.hoverX * 0.3 + entrance * 0.74,
+      pitch: state.pitch - state.hoverY * 0.18,
+      yaw: state.yaw + state.hoverX * 0.3,
     };
     for (const axis of ["pitch", "yaw"] as const) {
       const key = axis === "pitch" ? "x" : "y";
-      if (reduced) { group.current.rotation[key] = targets[axis]; continue; }
+      if (reduced || initialFrame.current) { group.current.rotation[key] = targets[axis]; continue; }
       spring.current[axis] += (targets[axis] - group.current.rotation[key]) * 115 * elapsed;
       spring.current[axis] *= Math.exp(-17 * elapsed);
       group.current.rotation[key] += spring.current[axis] * elapsed;
@@ -235,26 +298,42 @@ function Book({ controls, reduced, onReady, onLost }: SceneProps) {
     leftPaper.current.visible = leftIndex >= 0 && opening > 0.87;
     leftPaper.current.map = maps[5 + Math.max(0, leftIndex)];
     const scale = Math.min(1.18, viewport.width / 3.45, viewport.height / 3.94);
-    group.current.scale.setScalar(scale * (1 - opening * 0.19 - entrance * 0.09));
+    group.current.scale.setScalar(scale * (1 - opening * 0.19));
     group.current.position.x = opening * scale * 0.68;
-    group.current.position.y = (reduced || state.dragging ? 0 : Math.sin(clock.elapsedTime * 1.35) * 0.095) - entrance * 0.27;
-    group.current.rotation.z = 0.15 - opening * 0.11 + entrance * 0.18;
+    group.current.position.y = reduced || state.dragging ? 0 : Math.sin(clock.elapsedTime * 1.35) * 0.095;
+    group.current.rotation.z = 0.15 - opening * 0.11;
+    if (initialFrame.current) {
+      initialFrame.current = false;
+      readyFrame.current = requestAnimationFrame(() => {
+        readyFrame.current = null;
+        callbacks.current.onReady();
+      });
+    }
   });
 
   useEffect(() => { if (visible) invalidate(); }, [visible, invalidate]);
   if (!maps) return null;
   const [front, back, binding, edge, top, title] = maps;
-  return <group ref={group} rotation={[-0.5, 1.08, 0.29]}>
+  return <group ref={group}>
     <group ref={hinge} position={[-1.075, 0, 0.267]}>
       <RoundedBox args={[2.2, 3.15, 0.09]} radius={0.033} smoothness={3} position={[1.075, 0, 0]}>
-        <meshStandardMaterial color="#59381f" roughness={0.66} />
+        <meshStandardMaterial color="#1a1a1c" roughness={0.66} />
       </RoundedBox>
-      <mesh position={[1.075, 0, 0.046]}><planeGeometry args={[2.135, 3.085]} /><meshStandardMaterial map={front} roughness={0.82} /></mesh>
-      <mesh position={[1.075, 0, -0.046]} rotation={[0, Math.PI, 0]}><planeGeometry args={[2.06, 3.01]} /><meshStandardMaterial color="#e2d1b9" roughness={1} /></mesh>
+      <mesh position={[1.075, 0, 0.046]}><planeGeometry args={[2.135, 3.085]} /><meshStandardMaterial map={front} roughness={0.72} metalness={0.06} /></mesh>
+      {/* Raised brass medallion and inset rails catch the light as the cover turns. */}
+      <mesh position={[1.118, -0.444, 0.058]}>
+        <torusGeometry args={[0.744, 0.006, 8, 96]} />
+        <meshStandardMaterial color="#ffbf00" metalness={0.58} roughness={0.36} />
+      </mesh>
+      {[-0.995, 0.995].map((x) => <mesh key={x} position={[1.075 + x, 0, 0.052]}>
+        <boxGeometry args={[0.009, 2.875, 0.012]} />
+        <meshStandardMaterial color="#ffbf00" metalness={0.58} roughness={0.36} />
+      </mesh>)}
+      <mesh position={[1.075, 0, -0.046]} rotation={[0, Math.PI, 0]}><planeGeometry args={[2.06, 3.01]} /><meshStandardMaterial color="#f5f5f2" roughness={1} /></mesh>
       <mesh position={[1.075, 0, -0.049]} rotation={[0, Math.PI, 0]}><planeGeometry args={[1.99, 2.93]} /><meshStandardMaterial ref={leftPaper} map={title} roughness={0.92} visible={false} /></mesh>
     </group>
     <RoundedBox args={[2.2, 3.15, 0.09]} radius={0.033} smoothness={3} position={[0, 0, -0.267]}>
-      <meshStandardMaterial color="#59381f" roughness={0.72} />
+      <meshStandardMaterial color="#1a1a1c" roughness={0.72} />
     </RoundedBox>
     <mesh position={[0, 0, -0.313]} rotation={[0, Math.PI, 0]}><planeGeometry args={[2.135, 3.085]} /><meshStandardMaterial map={back} roughness={0.88} /></mesh>
     <mesh position={[-0.018, 0, 0]}>
@@ -271,18 +350,21 @@ function Book({ controls, reduced, onReady, onLost }: SceneProps) {
       <mesh position={[1.045, 0, -0.002]} rotation={[0, Math.PI, 0]}><planeGeometry args={[2.09, 3.025]} /><meshStandardMaterial ref={leafBack} map={title} roughness={0.94} /></mesh>
     </group>
     <RoundedBox args={[0.12, 3.14, 0.62]} radius={0.056} smoothness={4} position={[-1.075, 0, 0]}>
-      <meshStandardMaterial color="#53351e" roughness={0.78} />
+      <meshStandardMaterial color="#141416" roughness={0.78} />
     </RoundedBox>
+    {[-1.19, -1.1, 1.1, 1.19].map((y) => <RoundedBox key={y} args={[0.135, 0.024, 0.63]} radius={0.009} smoothness={2} position={[-1.075, y, 0]}>
+      <meshStandardMaterial color="#ffbf00" metalness={0.58} roughness={0.36} />
+    </RoundedBox>)}
     <mesh position={[-1.137, 0, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[0.5, 3.02]} /><meshStandardMaterial map={binding} roughness={0.88} /></mesh>
   </group>;
 }
 
 export default function BookScene(props: SceneProps) {
   return <Canvas frameloop="demand" camera={{ position: [0, 0, 7.4], fov: 37 }} dpr={[1, 1.65]} gl={{ alpha: true, antialias: true }}>
-    <ambientLight intensity={1.35} />
-    <hemisphereLight intensity={1.2} color="#fff4e2" groundColor="#624b38" />
-    <directionalLight intensity={2.15} position={[4, 5, 5]} color="#fff3ed" />
-    <directionalLight intensity={0.65} position={[-4, 2, -2]} color="#efc68e" />
+    <ambientLight intensity={0.75} />
+    <hemisphereLight intensity={0.65} color="#ffffff" groundColor="#141414" />
+    <directionalLight intensity={1.7} position={[4, 5, 5]} color="#ffffff" />
+    <directionalLight intensity={0.55} position={[-4, 2, -2]} color="#ffbf00" />
     <Book {...props} />
   </Canvas>;
 }

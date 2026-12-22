@@ -14,18 +14,27 @@ const nodes = [
 
 export function Architecture() {
   const [active, setActive] = useState(0);
+  const { name, icon: ActiveIcon, detail } = nodes[active];
   return <div className="architecture" data-reveal>
     <div className="architecture-flow" aria-label="Publishing architecture">
-      {nodes.map(({ name, icon: Icon }, index) => <div className="architecture-item" key={name}>
-        <button type="button" aria-pressed={active === index} onFocus={() => setActive(index)} onPointerEnter={() => setActive(index)} onClick={() => setActive(index)}>
+      {nodes.map(({ name, icon: Icon }, index) => <div className="architecture-item" key={name} data-passed={index < active ? "" : undefined}>
+        <button type="button" aria-pressed={active === index} onFocus={() => setActive(index)} onPointerEnter={(event) => { if (event.pointerType === "mouse") setActive(index); }} onClick={() => setActive(index)}>
           <Icon size={19} /><span>{name}</span>
         </button>
-        {index < nodes.length - 1 && <span className="architecture-arrow"><ArrowDown size={15} /></span>}
+        {index < nodes.length - 1 && <span className="architecture-arrow" aria-hidden="true"><ArrowDown size={15} /></span>}
       </div>)}
     </div>
-    <div className="architecture-detail" aria-live="polite">
-      <span className="feature-icon">{(() => { const Icon = nodes[active].icon; return <Icon size={24} />; })()}</span>
-      <h3>{nodes[active].name}</h3><p>{nodes[active].detail}</p>
+    <div className="architecture-detail">
+      <div aria-live="polite">
+        <div className="architecture-detail-copy" key={active}>
+          <span className="feature-icon"><ActiveIcon size={24} aria-hidden="true" /></span>
+          <h3>{name}</h3>
+          <p>{detail}</p>
+        </div>
+      </div>
+      <div className="architecture-diagram" aria-hidden="true">
+        <span className="architecture-diagram-face" key={active}><ActiveIcon size={42} /></span>
+      </div>
     </div>
   </div>;
 }

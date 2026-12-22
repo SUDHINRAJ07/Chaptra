@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, FileText, Pause, Play } from "lucide-react";
+import { ArrowUpRight, BookOpen, FileText } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookHero } from "./book-hero";
 import { chapterTitle, contents, passage } from "./sample";
 
@@ -36,30 +36,38 @@ function slideNumber(index: number) {
 }
 
 export function EditorialHero() {
+  const heroRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const [rotation, setRotation] = useState<boolean | null>(null);
   const [reading, setReading] = useState(false);
   const [slideFocused, setSlideFocused] = useState(false);
-  const rotating = rotation ?? !reducedMotion;
+  const [pageHidden, setPageHidden] = useState(true);
+  const [heroVisible, setHeroVisible] = useState(true);
+  const paused = reading || slideFocused || pageHidden || !heroVisible;
   const slide = slides[index];
-  const turn = (direction: number) => {
-    setReading(false);
-    setIndex((current) => (current + direction + slides.length) % slides.length);
-  };
   const duration = reducedMotion ? 0 : 0.45;
 
   useEffect(() => {
-    if (!rotating || reading || slideFocused) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) setIndex((current) => (current + 1) % slides.length);
-    }, 6000);
-    return () => window.clearInterval(timer);
-  }, [index, rotating, reading, slideFocused]);
+    const updateVisibility = () => setPageHidden(document.hidden);
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
 
-  return <section className="editorial-hero" aria-label="Featured publishing workflow" aria-roledescription="carousel">
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setHeroVisible(entry.isIntersecting),
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return <section ref={heroRef} className="editorial-hero" aria-label="Featured publishing workflow" aria-roledescription="carousel">
     <div className="editorial-masthead">
-      <a href="#top">BOOK <span>Creation Studio</span></a>
+      <a href="#top">Chaptera <span>Publishing Studio</span></a>
       <span>Gentize Innovations</span>
     </div>
     <div className="editorial-slide-picker" aria-label="Choose a slide">
@@ -79,7 +87,7 @@ export function EditorialHero() {
         <motion.div className="editorial-slide-content" key={index}
           initial={reducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.17 }}>
-          <motion.div className="editorial-hero-copy"
+          <motion.div className={index === 2 ? "editorial-hero-copy editorial-hero-copy-typesetting" : "editorial-hero-copy"}
             initial={reducedMotion ? false : { y: 26 }} animate={{ y: 0 }}
             transition={{ duration, ease: [0.22, 1, 0.36, 1] }}>
             <p className="eyebrow"><span className="eyebrow-dash" />{slide.label}</p>
@@ -88,7 +96,7 @@ export function EditorialHero() {
           </motion.div>
           <motion.div className={`editorial-art editorial-art-${index}`}
             initial={reducedMotion ? false : { clipPath: "inset(0 0 12% 0)", y: 18 }}
-            animate={{ clipPath: "inset(0% -12% -12% -12%)", y: 0 }}
+            animate={{ clipPath: index === 0 ? "inset(-12%)" : "inset(0% -12% -12% -12%)", y: 0 }}
             transition={{ duration, ease: [0.22, 1, 0.36, 1] }}>
             <SlideArtwork index={index} onReadingChange={setReading} />
           </motion.div>
@@ -96,14 +104,13 @@ export function EditorialHero() {
         </motion.div>
       </AnimatePresence>
     </div>
-    <a className="editorial-scroll" href="#how-it-works">Scroll <ArrowDown size={15} /></a>
-    <div className="editorial-slide-controls" aria-label="Slide navigation">
-      <button type="button" aria-label={rotating ? "Pause automatic slides" : "Play automatic slides"} onClick={() => setRotation(!rotating)}>
-        {rotating ? <Pause size={15} /> : <Play size={15} />}
-      </button>
-      <button type="button" aria-label="Previous slide" onClick={() => turn(-1)}><ArrowLeft size={17} /></button>
-      <output aria-label="Current slide">{slideNumber(index)} <span /> {slideNumber(slides.length - 1)}</output>
-      <button type="button" aria-label="Next slide" onClick={() => turn(1)}><ArrowRight size={17} /></button>
-    </div>
+    <output className="editorial-slide-progress" aria-live="off" aria-label={`Slide ${index + 1} of ${slides.length}`}>
+      <span>{slideNumber(index)}</span>
+      <span className="editorial-progress-track" aria-hidden="true">
+        <span key={index} className="editorial-progress-fill" style={{ animationPlayState: paused ? "paused" : "running" }}
+          onAnimationEnd={() => setIndex((current) => (current + 1) % slides.length)} />
+      </span>
+      <span className="editorial-slide-total">{slideNumber(slides.length - 1)}</span>
+    </output>
   </section>;
 }

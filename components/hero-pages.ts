@@ -2,9 +2,10 @@ import { bookTitle, chapterTitle, contents, passage } from "./sample";
 
 export const heroPageNames = ["Title page", "Copyright", "Contents", "Introduction", "Chapter opening", "Chapter continuation"];
 
-const paper = "#f6eddb";
-const ink = "#352015";
-const accent = "#815425";
+const paper = "#f3efe4";
+const ink = "#050505";
+const accent = "#050505";
+const highlight = "#ffbf00";
 const serif = "Playfair Display Variable, Georgia, serif";
 const sans = "Inter Variable, sans-serif";
 
@@ -26,42 +27,48 @@ function paragraph(context: CanvasRenderingContext2D, copy: string, y: number) {
 }
 
 export function drawHeroPage(context: CanvasRenderingContext2D, index: number) {
-  const { width, height } = context.canvas;
+  const width = 700;
+  const height = 980;
   const center = width / 2;
   context.fillStyle = paper;
   context.fillRect(0, 0, width, height);
   const fold = context.createLinearGradient(0, 0, 104, 0);
-  fold.addColorStop(0, "#5d412c64");
-  fold.addColorStop(1, "#5d412c00");
+  fold.addColorStop(0, "#14141448");
+  fold.addColorStop(1, "#14141400");
   context.fillStyle = fold;
   context.fillRect(0, 0, 104, height);
   context.textAlign = "center";
-  context.fillStyle = accent;
 
   if (index === 0) {
-    context.font = "600 23px " + sans;
+    context.fillStyle = accent;
+    context.font = "700 23px " + sans;
     context.letterSpacing = "5px";
     context.fillText("A NOVEL", center, 272);
     context.letterSpacing = "0px";
-    context.font = "500 87px " + serif;
+    context.font = "600 87px " + serif;
     context.fillStyle = ink;
     context.fillText("The Quiet", center, 395);
     context.fillText("Between", center, 487);
-    context.fillRect(center - 30, 542, 60, 2);
+    context.fillStyle = highlight;
+    context.fillRect(center - 36, 540, 72, 4);
+    context.fillStyle = ink;
     context.font = "500 35px " + serif;
     context.fillText("Elena Rowan", center, 627);
     return;
   }
 
-  context.font = "600 19px " + sans;
+  context.fillStyle = highlight;
+  context.fillRect(center - 44, 162, 88, 3);
+  context.fillStyle = accent;
+  context.font = "700 19px " + sans;
   context.letterSpacing = "3px";
   context.fillText(index === 4 ? "CHAPTER I" : bookTitle.toUpperCase(), center, 145);
   context.letterSpacing = "0px";
   context.fillStyle = ink;
-  context.font = "500 50px " + serif;
+  context.font = "600 50px " + serif;
   if (index !== 5) context.fillText(index === 4 ? chapterTitle : heroPageNames[index], center, 275);
 
-  context.font = "29px " + serif;
+  context.font = "30px " + serif;
   context.textAlign = "left";
   if (index === 2) {
     contents.forEach(({ title, folio }, row) => {
@@ -81,7 +88,7 @@ export function drawHeroPage(context: CanvasRenderingContext2D, index: number) {
   }
 
   context.textAlign = "center";
-  context.font = "24px " + serif;
+  context.font = "600 24px " + serif;
   context.fillStyle = accent;
   context.fillText(["", "ii", "iii", "vii", "1", "2"][index], center, 898);
 }
