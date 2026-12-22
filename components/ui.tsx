@@ -183,11 +183,19 @@ export function Footer() {
     <div className="shell">
       <div className="footer-main">
         <div><Brand dark /><p>From Manuscript to Masterpiece.</p></div>
-        <nav aria-label="Footer navigation">
-          <a href="#features">Product Features</a><a href="#technology">Technology</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#about">About the Project</a>
-          {github && <a href={github}>GitHub <ArrowUpRight size={14} /></a>}
-          {linkedin && <a href={linkedin}>LinkedIn <ArrowUpRight size={14} /></a>}
-        </nav>
+        <div className="footer-right">
+          <nav aria-label="Footer navigation">
+            <a href="#features">Product Features</a><a href="#technology">Technology</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#about">About the Project</a>
+            {github && <a href={github}>GitHub <ArrowUpRight size={14} /></a>}
+            {linkedin && <a href={linkedin}>LinkedIn <ArrowUpRight size={14} /></a>}
+          </nav>
+          <div className="footer-project-pills" aria-label="Book Creation Studio highlights">
+            <a href="#how-it-works">DOCX &amp; TXT Engine</a>
+            <a href="#publishing-outputs">Print PDF &amp; EPUB 3</a>
+            <a href="#studio-preview">Book Preview</a>
+            <a className="footer-studio-pill" href={studioSignInUrl || "#studio-preview"}>Open Studio <ArrowUpRight size={13} /></a>
+          </div>
+        </div>
       </div>
     </div>
     <FooterArtwork />

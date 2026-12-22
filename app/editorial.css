@@ -500,10 +500,30 @@ html { scroll-padding-top: calc(var(--scroll-offset) + 14px); }
 .final-art { opacity: .38; filter: grayscale(1); }
 
 .site-footer { --footer-ink: #0d0d0e; background: var(--footer-ink); color: #f6f1ed; border-top: 3px solid #ffbf00; border-bottom-color: #292720; }
-.site-footer .footer-main { padding-block: 23px; }
+.site-footer .footer-main { padding-block: 24px; align-items: center; }
 .site-footer .footer-main p { margin-top: 5px; }
 .site-footer .footer-main p, .site-footer .footer-main nav a, .site-footer .footer-bottom { color: #c0b8b4; }
 .site-footer .footer-main nav a:hover { color: #ffbf00; }
+.footer-right { display: flex; flex-direction: column; align-items: flex-end; gap: 11px; }
+.site-footer .footer-main nav { padding-top: 0; justify-content: flex-end; }
+.footer-project-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.footer-project-pills a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #2b2924;
+  background: #161513;
+  color: #cbc4b9;
+  font: 600 11px var(--mono);
+  letter-spacing: .01em;
+  white-space: nowrap;
+  transition: border-color .16s ease, color .16s ease, background .16s ease;
+}
+.footer-project-pills a:hover { border-color: #ffbf00; color: #ffbf00; background: #1f1c14; }
+.footer-project-pills .footer-studio-pill { border-color: rgba(255, 191, 0, 0.45); background: rgba(255, 191, 0, 0.14); color: #ffbf00; }
+.footer-project-pills .footer-studio-pill:hover { background: #ffbf00; border-color: #ffbf00; color: #141414; }
 .site-footer .footer-bottom { align-items: center; border-color: #302c2e; padding-block: 12px; }
 .site-footer .back-top { border-radius: 50%; border-color: #ffbf00; background: #ffbf00; color: #141414; }
 .site-footer .back-top:hover { background: #ffffff; border-color: #ffffff; color: #141414; }
@@ -849,6 +869,10 @@ html { scroll-padding-top: calc(var(--scroll-offset) + 14px); }
     background: rgba(255, 191, 0, 0.24);
   }
   .editorial-slide-content { padding: 84px 5.4% 68px; }
+  .footer-right { grid-column: 1 / -1; grid-row: 2; align-items: flex-start; gap: 10px; padding-top: 4px; }
+  .site-footer .footer-main nav { justify-content: flex-start; gap: 10px 14px; }
+  .footer-project-pills { justify-content: flex-start; gap: 6px; }
+  .footer-project-pills a { font-size: 10.5px; padding: 5px 9px; }
   .output-epub { width: min(100%, 360px); height: 368px; }
   .footer-artwork { font-size: clamp(32px, 16vw, 280px); touch-action: pan-y; cursor: pointer; }
   .footer-word { scale: 1; }
