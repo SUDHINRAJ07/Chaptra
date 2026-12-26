@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, BookOpen, Check, FileText } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, FileText } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { BookHero } from "./book-hero";
@@ -9,10 +9,10 @@ import { chapterTitle, contents, passage } from "./sample";
 
 const slides = [
   {
-    label: "Chaptera Publishing Studio",
+    label: "Book Creation Studio",
     title: "Turn drafts into",
     emphasis: "published books.",
-    lead: "Publish-ready book design in minutes. Import your manuscript, structure every chapter automatically, and export bookstore-grade Print PDF & EPUB 3 from one workspace.",
+    lead: "Create publish-ready books in minutes. Structure every chapter automatically and export calibrated Print PDF & EPUB 3 from one workspace.",
     caption: "Live 3D edition showcase crafted directly from a sample DOCX manuscript.",
     action: "Try book preview",
     href: "#studio-preview",
@@ -21,7 +21,7 @@ const slides = [
     label: "Automated Workflow",
     title: "Import your text.",
     emphasis: "We structure it.",
-    lead: "Drop in a Word document or UTF-8 draft. Chaptera preserves Roman & Arabic numbering, builds front matter, and links your table of contents without manual formatting.",
+    lead: "Import a DOCX or UTF-8 draft. Chaptera keeps Roman numerals, builds front matter, and links your table of contents automatically.",
     caption: "Automatic semantic parsing keeps your chapter order and hierarchy intact.",
     action: "See how it works",
     href: "#how-it-works",
@@ -39,17 +39,11 @@ const slides = [
     label: "Dual-Edition Export",
     title: "One manuscript.",
     emphasis: "Print & digital.",
-    lead: "Publish across print and ebooks from a single reviewed project—high-resolution Print PDF interiors and EPUBCheck-ready EPUB 3 together.",
+    lead: "Publish to print and ebooks from one reviewed project—exporting Print PDF interiors and EPUBCheck-ready EPUB 3 side by side.",
     caption: "Fixed-layout print pages and reflowable digital chapters built from one model.",
     action: "See publishing outputs",
     href: "#publishing-outputs",
   },
-];
-
-const proofPoints = [
-  "DOCX & UTF-8 Import",
-  "Print PDF & EPUB 3",
-  "Layout Cloner Included",
 ];
 
 function SlideArtwork({ index, onReadingChange }: { index: number; onReadingChange: (open: boolean) => void }) {
@@ -142,14 +136,6 @@ export function EditorialHero() {
                 <ArrowRight size={15} />
               </a>
             </div>
-            <ul className="editorial-hero-proof" aria-label="Included studio capabilities">
-              {proofPoints.map((item) => (
-                <li key={item}>
-                  <Check size={13} strokeWidth={2.8} aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
           </motion.div>
           <motion.div className={`editorial-art editorial-art-${index}`}
             initial={reducedMotion ? false : { clipPath: "inset(0 0 12% 0)", y: 18 }}
