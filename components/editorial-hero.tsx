@@ -1,16 +1,55 @@
 "use client";
 
-import { ArrowUpRight, BookOpen, FileText } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Check, FileText } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { BookHero } from "./book-hero";
+import { studioSignInUrl } from "./config";
 import { chapterTitle, contents, passage } from "./sample";
 
 const slides = [
-  { label: "Book publishing studio", title: "Turn manuscripts into", emphasis: "books.", description: "Design, typeset and publish your manuscript from one studio.", action: "Try the book preview", href: "#studio-preview" },
-  { label: "Manuscript workflow", title: "Start with", emphasis: "your words.", description: "Import DOCX or TXT and review how the Studio reads your manuscript and its structure.", action: "See how it works", href: "#how-it-works" },
-  { label: "Professional typesetting", title: "Give every page", emphasis: "a form.", description: "Explore the finished pages, switch layouts and see how the book reads in a facing spread.", action: "Explore the layout", href: "#studio-preview" },
-  { label: "Publishing outputs", title: "One book.", emphasis: "Two editions.", description: "Prepare a print-ready PDF and a reflowable EPUB from the same reviewed manuscript.", action: "See publishing outputs", href: "#publishing-outputs" },
+  {
+    label: "Chaptera Publishing Studio",
+    title: "Turn drafts into",
+    emphasis: "published books.",
+    lead: "Publish-ready book design in minutes. Import your manuscript, structure every chapter automatically, and export bookstore-grade Print PDF & EPUB 3 from one workspace.",
+    caption: "Live 3D edition showcase crafted directly from a sample DOCX manuscript.",
+    action: "Try book preview",
+    href: "#studio-preview",
+  },
+  {
+    label: "Automated Workflow",
+    title: "Import your text.",
+    emphasis: "We structure it.",
+    lead: "Drop in a Word document or UTF-8 draft. Chaptera preserves Roman & Arabic numbering, builds front matter, and links your table of contents without manual formatting.",
+    caption: "Automatic semantic parsing keeps your chapter order and hierarchy intact.",
+    action: "See how it works",
+    href: "#how-it-works",
+  },
+  {
+    label: "Studio Typography",
+    title: "Bookstore layout,",
+    emphasis: "zero manual work.",
+    lead: "Apply calibrated trim sizes, mirrored margins, running headers, and folio numbers—or clone the layout geometry of any reference PDF in one click.",
+    caption: "Preview facing spreads and dial in print-ready geometry before exporting.",
+    action: "Explore the layout",
+    href: "#studio-preview",
+  },
+  {
+    label: "Dual-Edition Export",
+    title: "One manuscript.",
+    emphasis: "Print & digital.",
+    lead: "Publish across print and ebooks from a single reviewed project—high-resolution Print PDF interiors and EPUBCheck-ready EPUB 3 together.",
+    caption: "Fixed-layout print pages and reflowable digital chapters built from one model.",
+    action: "See publishing outputs",
+    href: "#publishing-outputs",
+  },
+];
+
+const proofPoints = [
+  "DOCX & UTF-8 Import",
+  "Print PDF & EPUB 3",
+  "Layout Cloner Included",
 ];
 
 function SlideArtwork({ index, onReadingChange }: { index: number; onReadingChange: (open: boolean) => void }) {
@@ -92,7 +131,25 @@ export function EditorialHero() {
             transition={{ duration, ease: [0.22, 1, 0.36, 1] }}>
             <p className="eyebrow"><span className="eyebrow-dash" />{slide.label}</p>
             <h1>{slide.title} <em>{slide.emphasis.slice(0, -1)}<span>.</span></em></h1>
-            <a className="editorial-hero-action" href={slide.href}>{slide.action}<ArrowUpRight size={17} /></a>
+            <p className="editorial-hero-lead">{slide.lead}</p>
+            <div className="editorial-hero-ctas">
+              <a className="editorial-hero-action" href={studioSignInUrl || "#pricing"}>
+                <span>{studioSignInUrl ? "Start in Chaptera Studio" : "Get Author Pro"}</span>
+                <ArrowUpRight size={17} />
+              </a>
+              <a className="editorial-hero-secondary" href={slide.href}>
+                <span>{slide.action}</span>
+                <ArrowRight size={15} />
+              </a>
+            </div>
+            <ul className="editorial-hero-proof" aria-label="Included studio capabilities">
+              {proofPoints.map((item) => (
+                <li key={item}>
+                  <Check size={13} strokeWidth={2.8} aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </motion.div>
           <motion.div className={`editorial-art editorial-art-${index}`}
             initial={reducedMotion ? false : { clipPath: "inset(0 0 12% 0)", y: 18 }}
@@ -100,7 +157,7 @@ export function EditorialHero() {
             transition={{ duration, ease: [0.22, 1, 0.36, 1] }}>
             <SlideArtwork index={index} onReadingChange={setReading} />
           </motion.div>
-          <p className="editorial-hero-summary">{slide.description}</p>
+          <p className="editorial-hero-summary">{slide.caption}</p>
         </motion.div>
       </AnimatePresence>
     </div>
